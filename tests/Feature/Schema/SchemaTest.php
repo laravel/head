@@ -55,6 +55,20 @@ it('resolves factory methods for classes whose schema type differs from the clas
         ->toContain('"@type":"Answer"');
 });
 
+it('handles numeric breadcrumb names in bulk items', function (): void {
+    Head::schema(
+        Schema::breadcrumbs()
+            ->items([
+                '1984' => 'https://example.com/books/1984',
+            ])
+    );
+
+    expect(Head::toHtml())
+        ->toContain('"@type":"BreadcrumbList"')
+        ->toContain('"position":1,"name":"1984"')
+        ->toContain('"item":"https://example.com/books/1984"');
+});
+
 it('sets breadcrumb items in bulk with sequential positions', function (): void {
     Head::schema(
         Schema::breadcrumbs()

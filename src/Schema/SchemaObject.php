@@ -37,6 +37,14 @@ abstract class SchemaObject implements Arrayable, JsonSerializable
         return $this;
     }
 
+    /**
+     * Set the node identifier other schemas can reference with Schema::ref().
+     */
+    public function id(string $id): static
+    {
+        return $this->set('@id', $id);
+    }
+
     public function date(string $property, DateTimeInterface|string $date): static
     {
         return $this->set($property, $date instanceof DateTimeInterface ? $date->format(DateTimeInterface::ATOM) : $date);
@@ -86,7 +94,7 @@ abstract class SchemaObject implements Arrayable, JsonSerializable
 
     protected function coerce(mixed $value): mixed
     {
-        if ($value instanceof SchemaObject) {
+        if ($value instanceof SchemaObject || $value instanceof SchemaReference) {
             return $value->toArray();
         }
 

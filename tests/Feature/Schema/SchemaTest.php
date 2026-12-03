@@ -145,3 +145,24 @@ it('makes schema objects directly from class names without registration', functi
         ->toContain('"@type":"JobPosting"')
         ->toContain('"title":"Senior Laravel Developer"');
 });
+
+it('sets the schema node identifier', function (): void {
+    expect(Schema::organization()->id('https://example.com/#organization')->name('Acme')->toArray())
+        ->toBe(['@type' => 'Organization', '@id' => 'https://example.com/#organization', 'name' => 'Acme']);
+});
+
+it('references schema nodes by identifier', function (): void {
+    expect(Schema::ref('#organization')->toArray())->toBe(['@id' => '#organization']);
+
+    expect(Schema::faq()->set('publisher', Schema::ref('#organization'))->toArray())
+        ->toBe(['@type' => 'FAQPage', 'publisher' => ['@id' => '#organization']]);
+});
+
+it('accepts references in typed schema setters', function (): void {
+    expect(Schema::article()->author(Schema::ref('#author'))->toArray()['author'])->toBe(['@id' => '#author'])
+        ->and(Schema::product()->brand(Schema::ref('#brand'))->toArray()['brand'])->toBe(['@id' => '#brand'])
+        ->and(Schema::event()->organizer(Schema::ref('#organization'))->toArray()['organizer'])->toBe(['@id' => '#organization'])
+        ->and(Schema::event()->location(Schema::ref('#venue'))->toArray()['location'])->toBe(['@id' => '#venue'])
+        ->and(Schema::event()->performer([Schema::ref('#band'), Schema::person()->name('Taylor')])->toArray()['performer'])
+        ->toBe([['@id' => '#band'], ['@type' => 'Person', 'name' => 'Taylor']]);
+});

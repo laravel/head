@@ -20,7 +20,7 @@ class Article extends SchemaObject
         return $this->set('description', $description);
     }
 
-    public function author(Person|Organization $author): static
+    public function author(Person|Organization|SchemaReference $author): static
     {
         return $this->set('author', $author);
     }

@@ -61,6 +61,14 @@ class SchemaFactory
     }
 
     /**
+     * Make a reference to the schema node with the given @id.
+     */
+    public function ref(string $id): SchemaReference
+    {
+        return new SchemaReference($id);
+    }
+
+    /**
      * Dynamically make a schema object for the called type name.
      *
      * @param  array<int, mixed>  $parameters

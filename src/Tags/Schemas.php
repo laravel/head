@@ -85,13 +85,20 @@ class Schemas extends GroupedTagBuilder
      */
     public function toHeadArray(ResolvedHead $head): array
     {
-        return array_map(function (SchemaObject|array $schema) use ($head): array {
-            $schemaData = $schema instanceof SchemaObject ? $schema->toJsonLd() : $schema;
+        $schemas = array_map(
+            fn (SchemaObject|array $schema): array => $schema instanceof SchemaObject ? $schema->toJsonLd() : $schema,
+            $this->headArray(),
+        );
 
-            $head->validateSchema($schemaData);
+        if (count($schemas) > 1 && $this->hasIdentifiedNode($schemas)) {
+            $schemas = [$this->graph($schemas)];
+        }
 
-            return $schemaData;
-        }, $this->headArray());
+        foreach ($schemas as $schema) {
+            $head->validateSchema($schema);
+        }
+
+        return $schemas;
     }
 
     public function toTags(ResolvedHead $head, TagRenderer $tags): array
@@ -100,6 +107,46 @@ class Schemas extends GroupedTagBuilder
             fn (array $schema): string => $tags->jsonLd($schema, $tags->stableKey('schema', json_encode($schema, JSON_THROW_ON_ERROR))),
             $this->toHeadArray($head),
         );
+    }
+
+    /**
+     * @param  array<int, SchemaData>  $schemas
+     */
+    protected function hasIdentifiedNode(array $schemas): bool
+    {
+        foreach ($schemas as $schema) {
+            if (isset($schema['@id'])) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Combine the schemas into one @graph, merging nodes that share an @id.
+     *
+     * @param  array<int, SchemaData>  $schemas
+     * @return SchemaData
+     */
+    protected function graph(array $schemas): array
+    {
+        $nodes = [];
+
+        foreach ($schemas as $schema) {
+            if (($schema['@context'] ?? null) === 'https://schema.org') {
+                unset($schema['@context']);
+            }
+
+            if (is_string($schema['@id'] ?? null)) {
+                $key = 'id:'.$schema['@id'];
+                $nodes[$key] = array_replace($nodes[$key] ?? [], $schema);
+            } else {
+                $nodes[] = $schema;
+            }
+        }
+
+        return ['@context' => 'https://schema.org', '@graph' => array_values($nodes)];
     }
 
     /**

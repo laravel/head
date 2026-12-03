@@ -32,7 +32,7 @@ class Product extends SchemaObject
         return $this->set('sku', $sku);
     }
 
-    public function brand(Brand|Organization $brand): static
+    public function brand(Brand|Organization|SchemaReference $brand): static
     {
         return $this->set('brand', $brand);
     }

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Laravel\Head\Enums\OfferAvailability;
+use Laravel\Head\Exceptions\InvalidSchema;
 use Laravel\Head\Facades\Head;
 use Laravel\Head\Facades\Schema;
 use Laravel\Head\Tests\Fixtures\JobPosting;
@@ -166,3 +167,27 @@ it('accepts references in typed schema setters', function (): void {
         ->and(Schema::event()->performer([Schema::ref('#band'), Schema::person()->name('Taylor')])->toArray()['performer'])
         ->toBe([['@id' => '#band'], ['@type' => 'Person', 'name' => 'Taylor']]);
 });
+
+it('accepts JSON LD graph documents', function (): void {
+    Head::schema([
+        '@context' => 'https://schema.org',
+        '@graph' => [
+            ['@type' => 'Organization', '@id' => '#organization', 'name' => 'Acme'],
+            ['@type' => 'WebSite', 'publisher' => ['@id' => '#organization']],
+        ],
+    ]);
+
+    expect(Head::toHtml())->toContain('"@graph":[{"@type":"Organization","@id":"#organization","name":"Acme"}');
+});
+
+it('rejects invalid JSON LD graph documents', function (mixed $graph, string $message): void {
+    Head::schema(['@context' => 'https://schema.org', '@graph' => $graph]);
+
+    expect(fn (): string => Head::toHtml())->toThrow(InvalidSchema::class, $message);
+})->with([
+    'not a list' => [['organization' => ['@type' => 'Organization']], 'JSON-LD @graph must be a list of schema nodes.'],
+    'scalar node' => [['#organization'], 'JSON-LD @graph must be a list of schema nodes.'],
+    'node context' => [[['@context' => 'https://schema.org', '@type' => 'Organization']], 'JSON-LD @graph nodes may not define their own @context.'],
+    'missing type' => [[['@id' => '#organization']], 'JSON-LD schemas must define an @type.'],
+    'empty value' => [[['@type' => 'Organization', 'name' => '']], 'JSON-LD schemas may not contain null or empty string values.'],
+]);

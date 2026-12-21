@@ -44,4 +44,42 @@ class Product extends SchemaObject
     {
         return $this->set('offers', $offers);
     }
+
+    /**
+     * @param  string  $gtin  A GTIN-8, -12, -13 or -14 digit string, or a GS1 Digital Link URL.
+     */
+    public function gtin(string $gtin): static
+    {
+        return $this->set('gtin', $gtin);
+    }
+
+    public function gtin8(string $gtin): static
+    {
+        return $this->set('gtin8', $gtin);
+    }
+
+    public function gtin12(string $gtin): static
+    {
+        return $this->set('gtin12', $gtin);
+    }
+
+    public function gtin13(string $gtin): static
+    {
+        return $this->set('gtin13', $gtin);
+    }
+
+    public function gtin14(string $gtin): static
+    {
+        return $this->set('gtin14', $gtin);
+    }
+
+    public function mpn(string $mpn): static
+    {
+        return $this->set('mpn', $mpn);
+    }
+
+    public function category(string|SchemaObject $category): static
+    {
+        return $this->set('category', $category);
+    }
 }

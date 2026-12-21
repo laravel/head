@@ -90,15 +90,17 @@ class Schemas extends GroupedTagBuilder
             $this->headArray(),
         );
 
-        if (count($schemas) > 1 && $this->hasIdentifiedNode($schemas)) {
-            $schemas = [$this->graph($schemas)];
-        }
-
         foreach ($schemas as $schema) {
             $head->validateSchema($schema);
         }
 
-        return $schemas;
+        if (count($schemas) < 2) {
+            return $schemas;
+        }
+
+        $nodes = $this->nodes($schemas);
+
+        return $this->hasIdentifiedNode($nodes) ? [$this->graph($nodes)] : $schemas;
     }
 
     public function toTags(ResolvedHead $head, TagRenderer $tags): array
@@ -110,12 +112,32 @@ class Schemas extends GroupedTagBuilder
     }
 
     /**
+     * List the nodes of every schema, unpacking @graph documents.
+     *
      * @param  array<int, SchemaData>  $schemas
+     * @return array<int, SchemaData>
      */
-    protected function hasIdentifiedNode(array $schemas): bool
+    protected function nodes(array $schemas): array
     {
+        $nodes = [];
+
         foreach ($schemas as $schema) {
-            if (isset($schema['@id'])) {
+            // Production only logs invalid schemas, so a malformed @graph can still reach this point.
+            array_push($nodes, ...is_array($schema['@graph'] ?? null)
+                ? array_values(array_filter($schema['@graph'], is_array(...)))
+                : [$schema]);
+        }
+
+        return $nodes;
+    }
+
+    /**
+     * @param  array<int, SchemaData>  $nodes
+     */
+    protected function hasIdentifiedNode(array $nodes): bool
+    {
+        foreach ($nodes as $node) {
+            if (isset($node['@id'])) {
                 return true;
             }
         }
@@ -124,29 +146,29 @@ class Schemas extends GroupedTagBuilder
     }
 
     /**
-     * Combine the schemas into one @graph, merging nodes that share an @id.
+     * Combine the nodes into one @graph, merging those that share an @id.
      *
-     * @param  array<int, SchemaData>  $schemas
+     * @param  array<int, SchemaData>  $nodes
      * @return SchemaData
      */
-    protected function graph(array $schemas): array
+    protected function graph(array $nodes): array
     {
-        $nodes = [];
+        $graph = [];
 
-        foreach ($schemas as $schema) {
-            if (($schema['@context'] ?? null) === 'https://schema.org') {
-                unset($schema['@context']);
+        foreach ($nodes as $node) {
+            if (($node['@context'] ?? null) === 'https://schema.org') {
+                unset($node['@context']);
             }
 
-            if (is_string($schema['@id'] ?? null)) {
-                $key = 'id:'.$schema['@id'];
-                $nodes[$key] = array_replace($nodes[$key] ?? [], $schema);
+            if (is_string($node['@id'] ?? null)) {
+                $key = 'id:'.$node['@id'];
+                $graph[$key] = array_replace($graph[$key] ?? [], $node);
             } else {
-                $nodes[] = $schema;
+                $graph[] = $node;
             }
         }
 
-        return ['@context' => 'https://schema.org', '@graph' => array_values($nodes)];
+        return ['@context' => 'https://schema.org', '@graph' => array_values($graph)];
     }
 
     /**

@@ -356,6 +356,27 @@ it('accepts references in typed schema setters', function (): void {
         ->toBe([['@id' => '#band'], ['@type' => 'Person', 'name' => 'Taylor']]);
 });
 
+it('accepts references to main entities, images and logos', function (string $type, string $property): void {
+    expect(Schema::make($type)->{$property}(Schema::ref('#node'))->toArray()[$property])->toBe(['@id' => '#node']);
+})->with([
+    ['profilePage', 'mainEntity'],
+    ['organization', 'logo'],
+    ['brand', 'logo'],
+    ['article', 'image'],
+    ['event', 'image'],
+    ['person', 'image'],
+    ['product', 'image'],
+    ['softwareApplication', 'image'],
+]);
+
+it('accepts references as list items', function (): void {
+    expect(Schema::itemList()->item(Schema::ref('#one'))->items([Schema::ref('#two')])->items(['three' => Schema::ref('#three')])->toArray()['itemListElement'])->toBe([
+        ['@type' => 'ListItem', 'position' => 1, 'item' => ['@id' => '#one']],
+        ['@type' => 'ListItem', 'position' => 2, 'item' => ['@id' => '#two']],
+        ['@type' => 'ListItem', 'position' => 3, 'item' => ['@id' => '#three']],
+    ]);
+});
+
 it('accepts JSON LD graph documents', function (): void {
     Head::schema([
         '@context' => 'https://schema.org',
@@ -415,7 +436,7 @@ it('merges graph nodes that share an identifier with later properties winning', 
         ->schema(Schema::webSite()->name('Acme')));
 
     Head::schema(Schema::webPage()->name('Home'))
-        ->schema(['@type' => 'Organization', '@id' => '#organization', 'name' => 'Acme Inc.'])
+        ->schema(['@context' => 'https://schema.org', '@type' => 'Organization', '@id' => '#organization', 'name' => 'Acme Inc.'])
         ->schema(Schema::organization()->id('#organization')->logo('https://acme.test/logo.png'));
 
     expect(Head::toArray()['schemas'][0]['@graph'])->toBe([
@@ -425,9 +446,45 @@ it('merges graph nodes that share an identifier with later properties winning', 
     ]);
 });
 
-it('rejects graph nodes with a context other than schema org', function (): void {
-    Head::schema(Schema::organization()->id('#organization')->name('Acme'))
-        ->schema(['@context' => 'https://example.com/vocab', '@type' => 'Thing']);
+it('validates each schema the same way with or without an identified schema beside it', function (array $schema): void {
+    Head::schema(Schema::organization()->id('#organization')->name('Acme'))->schema($schema);
 
-    expect(fn (): string => Head::toHtml())->toThrow(InvalidSchema::class, 'JSON-LD @graph nodes may not define their own @context.');
+    expect(fn (): string => Head::toHtml())->toThrow(InvalidSchema::class, 'JSON-LD schemas must use the https://schema.org context.');
+})->with([
+    'missing context' => [['@type' => 'WebSite', 'name' => 'Acme']],
+    'other context' => [['@context' => 'https://example.com/vocab', '@type' => 'Thing']],
+]);
+
+it('combines raw JSON LD graph documents with other schemas', function (): void {
+    Head::schema([
+        '@context' => 'https://schema.org',
+        '@graph' => [
+            ['@type' => 'Organization', '@id' => '#organization', 'name' => 'Acme'],
+            ['@type' => 'WebSite', 'name' => 'Acme'],
+        ],
+    ])->schema([
+        '@context' => 'https://schema.org',
+        '@graph' => [['@type' => 'Organization', '@id' => '#organization', 'url' => 'https://acme.test']],
+    ])->schema(Schema::article()->headline('Hello')->author(Schema::ref('#organization')));
+
+    expect(Head::toArray()['schemas'])->toBe([[
+        '@context' => 'https://schema.org',
+        '@graph' => [
+            ['@type' => 'Organization', '@id' => '#organization', 'name' => 'Acme', 'url' => 'https://acme.test'],
+            ['@type' => 'WebSite', 'name' => 'Acme'],
+            ['@type' => 'Article', 'headline' => 'Hello', 'author' => ['@id' => '#organization']],
+        ],
+    ]]);
+});
+
+it('leaves malformed graph nodes out of the combined graph in production', function (): void {
+    app()->instance('env', 'production');
+
+    Head::schema(['@context' => 'https://schema.org', '@graph' => ['#organization']])
+        ->schema(Schema::organization()->id('#organization')->name('Acme'));
+
+    expect(Head::toArray()['schemas'])->toBe([[
+        '@context' => 'https://schema.org',
+        '@graph' => [['@type' => 'Organization', '@id' => '#organization', 'name' => 'Acme']],
+    ]]);
 });

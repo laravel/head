@@ -28,9 +28,9 @@ class SoftwareApplication extends SchemaObject
     }
 
     /**
-     * @param  string|ImageObject|array<int, string|ImageObject>  $image
+     * @param  string|ImageObject|SchemaReference|array<int, string|ImageObject|SchemaReference>  $image
      */
-    public function image(string|ImageObject|array $image): static
+    public function image(string|ImageObject|SchemaReference|array $image): static
     {
         return $this->set('image', $image);
     }

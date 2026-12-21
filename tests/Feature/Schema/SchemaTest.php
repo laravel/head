@@ -418,6 +418,7 @@ it('references schema nodes by identifier', function (): void {
 it('accepts references in typed schema setters', function (): void {
     expect(Schema::article()->author(Schema::ref('#author'))->toArray()['author'])->toBe(['@id' => '#author'])
         ->and(Schema::product()->brand(Schema::ref('#brand'))->toArray()['brand'])->toBe(['@id' => '#brand'])
+        ->and(Schema::product()->category(Schema::ref('#category'))->toArray()['category'])->toBe(['@id' => '#category'])
         ->and(Schema::event()->organizer(Schema::ref('#organization'))->toArray()['organizer'])->toBe(['@id' => '#organization'])
         ->and(Schema::event()->location(Schema::ref('#venue'))->toArray()['location'])->toBe(['@id' => '#venue'])
         ->and(Schema::event()->performer([Schema::ref('#band'), Schema::person()->name('Taylor')])->toArray()['performer'])

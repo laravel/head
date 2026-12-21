@@ -79,9 +79,9 @@ class Product extends SchemaObject
     }
 
     /**
-     * @param  string|SchemaObject|array<int, string|SchemaObject>  $category
+     * @param  string|SchemaObject|SchemaReference|array<int, string|SchemaObject|SchemaReference>  $category
      */
-    public function category(string|array|SchemaObject $category): static
+    public function category(string|SchemaObject|SchemaReference|array $category): static
     {
         return $this->set('category', $category);
     }

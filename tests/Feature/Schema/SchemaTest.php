@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Laravel\Head\Enums\OfferAvailability;
 use Laravel\Head\Facades\Head;
 use Laravel\Head\Facades\Schema;
+use Laravel\Head\Schema\Article;
 use Laravel\Head\Tests\Fixtures\JobPosting;
 
 it('renders built in schema objects as JSON LD', function (): void {
@@ -177,6 +178,59 @@ it('accepts an image object logo so the organization logo may carry its dimensio
         ]);
 });
 
+it('adds extra properties to a faq question', function (): void {
+    Head::schema(
+        Schema::faq()->question('What is Laravel Head?', 'A fluent API for managing the document head.', [
+            'url' => 'https://example.com/faq#what-is-laravel-head',
+            'datePublished' => '2026-05-13',
+            'inLanguage' => 'en-US',
+            'answerCount' => 1,
+        ])
+    );
+
+    expect(Head::toHtml())
+        ->toContain('"@type":"Question"')
+        ->toContain('"url":"https://example.com/faq#what-is-laravel-head"')
+        ->toContain('"datePublished":"2026-05-13"')
+        ->toContain('"inLanguage":"en-US"')
+        ->toContain('"answerCount":1')
+        ->toContain('"acceptedAnswer":{"@type":"Answer","text":"A fluent API for managing the document head."}');
+});
+
+it('accepts an answer schema object so the answer may carry its own properties', function (): void {
+    $faq = Schema::faq()->question(
+        'What is Laravel Head?',
+        Schema::make('Answer')
+            ->text('A fluent API for managing the document head.')
+            ->date('dateModified', new DateTimeImmutable('2026-05-13T10:00:00+00:00'))
+    );
+
+    expect($faq->toArray()['mainEntity'][0]['acceptedAnswer'])
+        ->toBe([
+            '@type' => 'Answer',
+            'text' => 'A fluent API for managing the document head.',
+            'dateModified' => '2026-05-13T10:00:00+00:00',
+        ]);
+});
+
+it('snapshots an answer schema object when the question is added', function (): void {
+    $answer = Schema::make('Answer')->text('Original answer.');
+
+    $faq = Schema::faq()->question('First?', $answer);
+    $answer->text('Changed answer.');
+    $faq->question('Second?', 'Another answer.');
+
+    expect($faq->toArray()['mainEntity'][0]['acceptedAnswer']['text'])->toBe('Original answer.');
+});
+
+it('coerces dates in extra faq question properties', function (): void {
+    $faq = Schema::faq()->question('When?', 'Now.', [
+        'datePublished' => new DateTimeImmutable('2026-05-13T10:00:00+00:00'),
+    ]);
+
+    expect($faq->toArray()['mainEntity'][0]['datePublished'])->toBe('2026-05-13T10:00:00+00:00');
+});
+
 it('registers custom schema types as first class factory methods', function (): void {
     Schema::register(JobPosting::class);
 
@@ -233,4 +287,48 @@ it('makes schema objects directly from class names without registration', functi
     expect(Head::toHtml())
         ->toContain('"@type":"JobPosting"')
         ->toContain('"title":"Senior Laravel Developer"');
+});
+
+it('conditionally sets schema properties with when and unless', function (): void {
+    Head::schema(
+        Schema::article()
+            ->headline('Introducing Laravel Head')
+            ->when('2026-05-14', fn (Article $schema, string $date): Article => $schema->modifiedAt($date))
+            ->when(null, fn (Article $schema): Article => $schema->publishedAt('2026-05-13'))
+            ->unless(false, fn (Article $schema): Article => $schema->description('A fluent API for the document head.'))
+    );
+
+    expect(Head::toHtml())
+        ->toContain('"dateModified":"2026-05-14"')
+        ->toContain('"description":"A fluent API for the document head."')
+        ->not->toContain('"datePublished"')
+        ->not->toContain('"when"')
+        ->not->toContain('"unless"');
+});
+
+it('skips null schema property values', function (): void {
+    Head::schema(
+        Schema::article()
+            ->headline('Introducing Laravel Head')
+            ->set('description', null)
+    )->schema(
+        Schema::make('videoObject')
+            ->name('Introducing Laravel Head')
+            ->uploadDate(null)
+    );
+
+    expect(Head::toHtml())
+        ->toContain('"headline":"Introducing Laravel Head"')
+        ->not->toContain('"description"')
+        ->not->toContain('"uploadDate"');
+});
+
+it('sets magic schema properties called without a value to true', function (): void {
+    Head::schema(
+        Schema::make('videoObject')
+            ->name('Introducing Laravel Head')
+            ->isFamilyFriendly()
+    );
+
+    expect(Head::toHtml())->toContain('"isFamilyFriendly":true');
 });

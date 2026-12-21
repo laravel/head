@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace Laravel\Head\Schema;
 
+use Laravel\Head\Schema\Concerns\HasSameAs;
 use Laravel\Head\SchemaType;
 
 #[SchemaType('Organization')]
 class Organization extends SchemaObject
 {
+    use HasSameAs;
+
     public function name(string $name): static
     {
         return $this->set('name', $name);

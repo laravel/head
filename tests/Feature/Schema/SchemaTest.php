@@ -158,7 +158,7 @@ it('accepts an image object logo so the organization logo may carry its dimensio
         ->name('Laravel')
         ->sameAs('https://twitter.com/laravelphp')
         ->logo(
-            Schema::make('ImageObject')
+            Schema::imageObject()
                 ->url('https://example.com/logo.png')
                 ->width(600)
                 ->height(60)

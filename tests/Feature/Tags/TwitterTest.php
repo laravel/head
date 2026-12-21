@@ -80,9 +80,40 @@ it('renders twitter player card tags', function (): void {
 
     expect(Head::toArray()['twitter'])->toMatchArray([
         'card' => 'player',
-        'player' => 'https://example.com/embed/video-123',
-        'player:width' => '1280',
-        'player:height' => '720',
-        'player:stream' => 'https://example.com/videos/stream.mp4',
+        'player' => [
+            'url' => 'https://example.com/embed/video-123',
+            'width' => 1280,
+            'height' => 720,
+            'stream' => 'https://example.com/videos/stream.mp4',
+        ],
     ]);
+});
+
+it('replaces the whole twitter player when set again', function (): void {
+    Head::twitterPlayer('https://example.com/embed/1', 1280, 720, 'https://example.com/videos/1.mp4');
+    Head::twitterPlayer('https://example.com/embed/2', 640, 360);
+
+    expect(Head::toHtml())
+        ->toContain('<meta name="twitter:player" content="https://example.com/embed/2">')
+        ->not->toContain('twitter:player:stream');
+
+    expect(Head::toArray()['twitter']['player'])->toBe([
+        'url' => 'https://example.com/embed/2',
+        'width' => 640,
+        'height' => 360,
+    ]);
+});
+
+it('switches an existing twitter card to player when a player is set', function (): void {
+    Head::twitter(card: TwitterCard::SummaryWithLargeImage);
+    Head::twitterPlayer('https://example.com/embed/1', 1280, 720);
+
+    expect(Head::toArray()['twitter']['card'])->toBe('player');
+});
+
+it('allows the twitter card to be overridden after setting a player', function (): void {
+    Head::twitterPlayer('https://example.com/embed/1', 1280, 720);
+    Head::twitter(card: TwitterCard::Summary);
+
+    expect(Head::toArray()['twitter']['card'])->toBe('summary');
 });

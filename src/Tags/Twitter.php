@@ -13,16 +13,19 @@ use Laravel\Head\Rendering\TagRenderer;
  * @phpstan-consistent-constructor
  *
  * @phpstan-type ImageAttributes array<string, string>
+ * @phpstan-type PlayerAttributes array<string, string|int>
  */
 class Twitter extends GroupedTagBuilder
 {
     /**
      * @param  array<string, string>  $properties
      * @param  ImageAttributes|null  $image
+     * @param  PlayerAttributes|null  $player
      */
     public function __construct(
         protected array $properties = [],
         protected ?array $image = null,
+        protected ?array $player = null,
     ) {
         //
     }
@@ -135,14 +138,13 @@ class Twitter extends GroupedTagBuilder
         int $height,
         ?string $stream = null,
     ): static {
-        $this->properties['card'] ??= TwitterCard::Player->value;
-        $this->properties['player'] = $url;
-        $this->properties['player:width'] = (string) $width;
-        $this->properties['player:height'] = (string) $height;
-
-        if (! is_null($stream)) {
-            $this->properties['player:stream'] = $stream;
-        }
+        $this->properties['card'] = TwitterCard::Player->value;
+        $this->player = Arr::whereNotNull([
+            'url' => $url,
+            'width' => $width,
+            'height' => $height,
+            'stream' => $stream,
+        ]);
 
         return $this;
     }
@@ -156,12 +158,13 @@ class Twitter extends GroupedTagBuilder
         return new static(
             array_replace($base->properties, $this->properties),
             $this->image ?? $base->image,
+            $this->player ?? $base->player,
         );
     }
 
     public function isEmpty(): bool
     {
-        return $this->properties === [] && is_null($this->image);
+        return $this->properties === [] && is_null($this->image) && is_null($this->player);
     }
 
     /**
@@ -201,6 +204,11 @@ class Twitter extends GroupedTagBuilder
             $properties,
         );
 
+        foreach ($this->player ?? [] as $attribute => $value) {
+            $name = $attribute === 'url' ? 'twitter:player' : 'twitter:player:'.$attribute;
+            $rendered[] = $tags->meta('name', $name, $value, $name);
+        }
+
         if (is_null($image = $this->headArrayImage($head->openGraphImage()))) {
             return $rendered;
         }
@@ -232,6 +240,7 @@ class Twitter extends GroupedTagBuilder
         return array_filter([
             ...$this->render($title, $description),
             'image' => $this->headArrayImage($fallbackImage),
+            'player' => $this->player,
         ]);
     }
 

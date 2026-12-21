@@ -34,7 +34,7 @@ class Twitter extends GroupedTagBuilder
 
     public static function routeAttributeKeys(): array
     {
-        return ['twitter', 'twitterImage'];
+        return ['twitter', 'twitterImage', 'twitterPlayer'];
     }
 
     public static function make(
@@ -67,6 +67,7 @@ class Twitter extends GroupedTagBuilder
         return match ($key) {
             'twitter' => is_array($value) ? self::fromAttributes($value) : null,
             'twitterImage' => self::fromImageAttributes($value),
+            'twitterPlayer' => is_array($value) ? self::fromPlayerAttributes($value) : null,
             default => null,
         };
     }
@@ -101,12 +102,47 @@ class Twitter extends GroupedTagBuilder
         return $twitter;
     }
 
+    /**
+     * @param  array<mixed, mixed>  $values
+     */
+    public static function fromPlayerAttributes(array $values): self
+    {
+        $twitter = new self;
+        $url = self::string($values['url'] ?? null);
+        $width = self::int($values['width'] ?? null);
+        $height = self::int($values['height'] ?? null);
+
+        if (is_null($url) || is_null($width) || is_null($height)) {
+            return $twitter;
+        }
+
+        return $twitter->player($url, $width, $height, self::string($values['stream'] ?? null));
+    }
+
     public function image(string $url, ?string $alt = null): static
     {
         $this->image = Arr::whereNotNull([
             'url' => $url,
             'alt' => $alt,
         ]);
+
+        return $this;
+    }
+
+    public function player(
+        string $url,
+        int $width,
+        int $height,
+        ?string $stream = null,
+    ): static {
+        $this->properties['card'] ??= TwitterCard::Player->value;
+        $this->properties['player'] = $url;
+        $this->properties['player:width'] = (string) $width;
+        $this->properties['player:height'] = (string) $height;
+
+        if (! is_null($stream)) {
+            $this->properties['player:stream'] = $stream;
+        }
 
         return $this;
     }

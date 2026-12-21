@@ -191,3 +191,30 @@ it('throws when route canonical data uses the removed none option', function ():
 
     $this->withoutExceptionHandling()->get('/invalid-canonical-none');
 })->throws(InvalidArgumentException::class, 'Invalid value for route head attribute [canonical].');
+
+it('parses a twitter player card from route head data', function (): void {
+    Route::get('/video', fn (): string => Head::toHtml())->withHead(
+        twitterPlayer: [
+            'url' => 'https://example.com/embed/123',
+            'width' => 640,
+            'height' => 360,
+            'stream' => 'https://example.com/videos/123.mp4',
+        ],
+    );
+
+    $this->get('/video')
+        ->assertOk()
+        ->assertSee('<meta name="twitter:card" content="player">', false)
+        ->assertSee('<meta name="twitter:player" content="https://example.com/embed/123">', false)
+        ->assertSee('<meta name="twitter:player:width" content="640">', false)
+        ->assertSee('<meta name="twitter:player:height" content="360">', false)
+        ->assertSee('<meta name="twitter:player:stream" content="https://example.com/videos/123.mp4">', false);
+});
+
+it('rejects a route twitter player card without dimensions', function (): void {
+    Route::get('/video', fn (): string => Head::toHtml())->withHead(
+        twitterPlayer: ['url' => 'https://example.com/embed/123', 'width' => 640],
+    );
+
+    $this->withoutExceptionHandling()->get('/video');
+})->throws(InvalidArgumentException::class, 'Invalid value for route head attribute [twitterPlayer].');

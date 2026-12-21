@@ -28,6 +28,7 @@ namespace Illuminate\Routing {
          * @param  array<mixed, mixed>|string|null  $ogAudio
          * @param  array<string, mixed>|null  $twitter
          * @param  array<mixed, mixed>|string|null  $twitterImage
+         * @param  array<string, mixed>|null  $twitterPlayer
          * @param  array<mixed, mixed>|string|null  $preload
          * @param  array<mixed, mixed>|string|null  $prefetch
          * @param  array<mixed, mixed>|string|null  $preconnect
@@ -64,6 +65,7 @@ namespace Illuminate\Routing {
             string|array|null $ogAudio = null,
             ?array $twitter = null,
             string|array|null $twitterImage = null,
+            ?array $twitterPlayer = null,
             string|array|null $preload = null,
             string|array|null $prefetch = null,
             string|array|null $preconnect = null,
@@ -102,6 +104,7 @@ namespace Illuminate\Routing {
          * @param  array<mixed, mixed>|string|null  $ogAudio
          * @param  array<string, mixed>|null  $twitter
          * @param  array<mixed, mixed>|string|null  $twitterImage
+         * @param  array<string, mixed>|null  $twitterPlayer
          * @param  array<mixed, mixed>|string|null  $preload
          * @param  array<mixed, mixed>|string|null  $prefetch
          * @param  array<mixed, mixed>|string|null  $preconnect
@@ -138,6 +141,7 @@ namespace Illuminate\Routing {
             string|array|null $ogAudio = null,
             ?array $twitter = null,
             string|array|null $twitterImage = null,
+            ?array $twitterPlayer = null,
             string|array|null $preload = null,
             string|array|null $prefetch = null,
             string|array|null $preconnect = null,
@@ -176,6 +180,7 @@ namespace Illuminate\Routing {
          * @param  array<mixed, mixed>|string|null  $ogAudio
          * @param  array<string, mixed>|null  $twitter
          * @param  array<mixed, mixed>|string|null  $twitterImage
+         * @param  array<string, mixed>|null  $twitterPlayer
          * @param  array<mixed, mixed>|string|null  $preload
          * @param  array<mixed, mixed>|string|null  $prefetch
          * @param  array<mixed, mixed>|string|null  $preconnect
@@ -212,6 +217,7 @@ namespace Illuminate\Routing {
             string|array|null $ogAudio = null,
             ?array $twitter = null,
             string|array|null $twitterImage = null,
+            ?array $twitterPlayer = null,
             string|array|null $preload = null,
             string|array|null $prefetch = null,
             string|array|null $preconnect = null,
@@ -250,6 +256,7 @@ namespace Illuminate\Routing {
          * @param  array<mixed, mixed>|string|null  $ogAudio
          * @param  array<string, mixed>|null  $twitter
          * @param  array<mixed, mixed>|string|null  $twitterImage
+         * @param  array<string, mixed>|null  $twitterPlayer
          * @param  array<mixed, mixed>|string|null  $preload
          * @param  array<mixed, mixed>|string|null  $prefetch
          * @param  array<mixed, mixed>|string|null  $preconnect
@@ -286,6 +293,7 @@ namespace Illuminate\Routing {
             string|array|null $ogAudio = null,
             ?array $twitter = null,
             string|array|null $twitterImage = null,
+            ?array $twitterPlayer = null,
             string|array|null $preload = null,
             string|array|null $prefetch = null,
             string|array|null $preconnect = null,
@@ -324,6 +332,7 @@ namespace Illuminate\Routing {
          * @param  array<mixed, mixed>|string|null  $ogAudio
          * @param  array<string, mixed>|null  $twitter
          * @param  array<mixed, mixed>|string|null  $twitterImage
+         * @param  array<string, mixed>|null  $twitterPlayer
          * @param  array<mixed, mixed>|string|null  $preload
          * @param  array<mixed, mixed>|string|null  $prefetch
          * @param  array<mixed, mixed>|string|null  $preconnect
@@ -360,6 +369,7 @@ namespace Illuminate\Routing {
             string|array|null $ogAudio = null,
             ?array $twitter = null,
             string|array|null $twitterImage = null,
+            ?array $twitterPlayer = null,
             string|array|null $preload = null,
             string|array|null $prefetch = null,
             string|array|null $preconnect = null,
@@ -399,6 +409,7 @@ namespace Illuminate\Support\Facades {
          * @param  array<mixed, mixed>|string|null  $ogAudio
          * @param  array<string, mixed>|null  $twitter
          * @param  array<mixed, mixed>|string|null  $twitterImage
+         * @param  array<string, mixed>|null  $twitterPlayer
          * @param  array<mixed, mixed>|string|null  $preload
          * @param  array<mixed, mixed>|string|null  $prefetch
          * @param  array<mixed, mixed>|string|null  $preconnect
@@ -435,6 +446,7 @@ namespace Illuminate\Support\Facades {
             string|array|null $ogAudio = null,
             ?array $twitter = null,
             string|array|null $twitterImage = null,
+            ?array $twitterPlayer = null,
             string|array|null $preload = null,
             string|array|null $prefetch = null,
             string|array|null $preconnect = null,

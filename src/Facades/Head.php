@@ -34,6 +34,7 @@ use Laravel\Head\HeadManager;
  * @method static \Laravel\Head\HeadManager ogAudio(string $url, ?string $type = null, ?string $secureUrl = null)
  * @method static \Laravel\Head\HeadManager twitter(\Laravel\Head\Enums\TwitterCard|string|null $card = null, ?string $site = null, ?string $creator = null, ?string $title = null, ?string $description = null, ?string $image = null)
  * @method static \Laravel\Head\HeadManager twitterImage(string $url, ?string $alt = null)
+ * @method static \Laravel\Head\HeadManager twitterPlayer(string $url, int $width, int $height, ?string $stream = null)
  * @method static \Laravel\Head\HeadManager preload(string $href, ?string $as = null, bool|string|null $crossorigin = null, \Laravel\Head\Enums\ImageType|string|null $type = null, \Laravel\Head\Enums\Media|string|null $media = null)
  * @method static \Laravel\Head\HeadManager preloadAsset(string $path, ?string $as = null, bool|string|null $crossorigin = null, \Laravel\Head\Enums\ImageType|string|null $type = null, \Laravel\Head\Enums\Media|string|null $media = null)
  * @method static \Laravel\Head\HeadManager prefetch(string $href, ?string $as = null)

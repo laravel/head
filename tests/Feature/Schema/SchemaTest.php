@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Laravel\Head\Enums\OfferAvailability;
 use Laravel\Head\Facades\Head;
 use Laravel\Head\Facades\Schema;
+use Laravel\Head\Schema\Article;
 use Laravel\Head\Tests\Fixtures\JobPosting;
 
 it('renders built in schema objects as JSON LD', function (): void {
@@ -115,6 +116,148 @@ it('handles numeric faq question names in bulk questions', function (): void {
         ->toContain('"text":"A novel by George Orwell."');
 });
 
+it('sets person image, same as and identifier properties', function (): void {
+    Head::schema(
+        Schema::person()
+            ->name('Taylor Otwell')
+            ->url('https://example.com/taylor')
+            ->image('https://example.com/taylor.jpg')
+            ->sameAs('https://twitter.com/taylorotwell', 'https://github.com/taylorotwell')
+            ->identifier('taylorotwell')
+    );
+
+    expect(Head::toHtml())
+        ->toContain('"@type":"Person"')
+        ->toContain('"image":"https://example.com/taylor.jpg"')
+        ->toContain('"sameAs":["https://twitter.com/taylorotwell","https://github.com/taylorotwell"]')
+        ->toContain('"identifier":"taylorotwell"');
+});
+
+it('keeps a single same as url a string and accepts a property value identifier', function (): void {
+    $person = Schema::person()
+        ->sameAs('https://steamcommunity.com/id/example')
+        ->identifier(
+            Schema::make('PropertyValue')
+                ->propertyID('steamId')
+                ->value('76561198000000000')
+        );
+
+    expect($person->toArray())
+        ->toBe([
+            '@type' => 'Person',
+            'sameAs' => 'https://steamcommunity.com/id/example',
+            'identifier' => [
+                '@type' => 'PropertyValue',
+                'propertyID' => 'steamId',
+                'value' => '76561198000000000',
+            ],
+        ]);
+});
+
+it('accepts same as urls as an array or a mix of arrays and strings', function (): void {
+    expect(Schema::person()->sameAs(['https://x.com/taylorotwell', 'https://github.com/taylorotwell'])->toArray())
+        ->toBe([
+            '@type' => 'Person',
+            'sameAs' => ['https://x.com/taylorotwell', 'https://github.com/taylorotwell'],
+        ])
+        ->and(Schema::organization()->sameAs(['https://x.com/laravelphp'], 'https://github.com/laravel')->toArray())
+        ->toBe([
+            '@type' => 'Organization',
+            'sameAs' => ['https://x.com/laravelphp', 'https://github.com/laravel'],
+        ])
+        ->and(Schema::organization()->sameAs(['https://x.com/laravelphp'])->toArray())
+        ->toBe([
+            '@type' => 'Organization',
+            'sameAs' => 'https://x.com/laravelphp',
+        ]);
+});
+
+it('omits same as when no urls are given', function (): void {
+    expect(Schema::person()->name('Taylor Otwell')->sameAs()->sameAs([])->toArray())
+        ->toBe([
+            '@type' => 'Person',
+            'name' => 'Taylor Otwell',
+        ]);
+});
+
+it('accepts an image object logo so the organization logo may carry its dimensions', function (): void {
+    $organization = Schema::organization()
+        ->name('Laravel')
+        ->sameAs('https://twitter.com/laravelphp')
+        ->logo(
+            Schema::imageObject()
+                ->url('https://example.com/logo.png')
+                ->width(600)
+                ->height(60)
+        );
+
+    expect($organization->toArray())
+        ->toBe([
+            '@type' => 'Organization',
+            'name' => 'Laravel',
+            'sameAs' => 'https://twitter.com/laravelphp',
+            'logo' => [
+                '@type' => 'ImageObject',
+                'url' => 'https://example.com/logo.png',
+                'width' => 600,
+                'height' => 60,
+            ],
+        ]);
+});
+
+it('adds extra properties to a faq question', function (): void {
+    Head::schema(
+        Schema::faq()->question('What is Laravel Head?', 'A fluent API for managing the document head.', [
+            'url' => 'https://example.com/faq#what-is-laravel-head',
+            'datePublished' => '2026-05-13',
+            'inLanguage' => 'en-US',
+            'answerCount' => 1,
+        ])
+    );
+
+    expect(Head::toHtml())
+        ->toContain('"@type":"Question"')
+        ->toContain('"url":"https://example.com/faq#what-is-laravel-head"')
+        ->toContain('"datePublished":"2026-05-13"')
+        ->toContain('"inLanguage":"en-US"')
+        ->toContain('"answerCount":1')
+        ->toContain('"acceptedAnswer":{"@type":"Answer","text":"A fluent API for managing the document head."}');
+});
+
+it('accepts an answer schema object so the answer may carry its own properties', function (): void {
+    $faq = Schema::faq()->question(
+        'What is Laravel Head?',
+        Schema::make('Answer')
+            ->text('A fluent API for managing the document head.')
+            ->date('dateModified', new DateTimeImmutable('2026-05-13T10:00:00+00:00'))
+    );
+
+    expect($faq->toArray()['mainEntity'][0]['acceptedAnswer'])
+        ->toBe([
+            '@type' => 'Answer',
+            'text' => 'A fluent API for managing the document head.',
+            'dateModified' => '2026-05-13T10:00:00+00:00',
+        ]);
+});
+
+it('snapshots an answer schema object when the question is added', function (): void {
+    $answer = Schema::make('Answer')->text('Original answer.');
+
+    $faq = Schema::faq()->question('First?', $answer);
+    $answer->text('Changed answer.');
+    $faq->question('Second?', 'Another answer.');
+
+    expect($faq->toArray()['mainEntity'][0]['acceptedAnswer']['text'])->toBe('Original answer.');
+});
+
+it('coerces dates in extra faq question properties', function (): void {
+    $faq = Schema::faq()->question('When?', 'Now.', [
+        'datePublished' => new DateTimeImmutable('2026-05-13T10:00:00+00:00'),
+    ]);
+
+    expect($faq->toArray()['mainEntity'][0]['datePublished'])->toBe('2026-05-13T10:00:00+00:00');
+});
+
 it('registers custom schema types as first class factory methods', function (): void {
     Schema::register(JobPosting::class);
 
@@ -171,4 +314,48 @@ it('makes schema objects directly from class names without registration', functi
     expect(Head::toHtml())
         ->toContain('"@type":"JobPosting"')
         ->toContain('"title":"Senior Laravel Developer"');
+});
+
+it('conditionally sets schema properties with when and unless', function (): void {
+    Head::schema(
+        Schema::article()
+            ->headline('Introducing Laravel Head')
+            ->when('2026-05-14', fn (Article $schema, string $date): Article => $schema->modifiedAt($date))
+            ->when(null, fn (Article $schema): Article => $schema->publishedAt('2026-05-13'))
+            ->unless(false, fn (Article $schema): Article => $schema->description('A fluent API for the document head.'))
+    );
+
+    expect(Head::toHtml())
+        ->toContain('"dateModified":"2026-05-14"')
+        ->toContain('"description":"A fluent API for the document head."')
+        ->not->toContain('"datePublished"')
+        ->not->toContain('"when"')
+        ->not->toContain('"unless"');
+});
+
+it('skips null schema property values', function (): void {
+    Head::schema(
+        Schema::article()
+            ->headline('Introducing Laravel Head')
+            ->set('description', null)
+    )->schema(
+        Schema::make('videoObject')
+            ->name('Introducing Laravel Head')
+            ->uploadDate(null)
+    );
+
+    expect(Head::toHtml())
+        ->toContain('"headline":"Introducing Laravel Head"')
+        ->not->toContain('"description"')
+        ->not->toContain('"uploadDate"');
+});
+
+it('sets magic schema properties called without a value to true', function (): void {
+    Head::schema(
+        Schema::make('videoObject')
+            ->name('Introducing Laravel Head')
+            ->isFamilyFriendly()
+    );
+
+    expect(Head::toHtml())->toContain('"isFamilyFriendly":true');
 });

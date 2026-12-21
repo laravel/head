@@ -18,12 +18,12 @@ class ProfilePage extends WebPage
         return $this->set('mainEntity', $entity);
     }
 
-    public function dateCreated(DateTimeInterface|string $date): static
+    public function createdAt(DateTimeInterface|string $date): static
     {
         return $this->date('dateCreated', $date);
     }
 
-    public function dateModified(DateTimeInterface|string $date): static
+    public function modifiedAt(DateTimeInterface|string $date): static
     {
         return $this->date('dateModified', $date);
     }

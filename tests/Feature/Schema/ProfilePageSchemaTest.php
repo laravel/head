@@ -14,8 +14,8 @@ it('renders a profile page around the person it describes', function (): void {
     Head::schema(
         Schema::profilePage()
             ->url('https://example.com/taylor')
-            ->dateCreated('2011-06-09')
-            ->dateModified(new DateTimeImmutable('2026-05-14T10:00:00+00:00'))
+            ->createdAt('2011-06-09')
+            ->modifiedAt(new DateTimeImmutable('2026-05-14T10:00:00+00:00'))
             ->mainEntity(
                 Schema::person()
                     ->name('Taylor Otwell')

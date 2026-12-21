@@ -26,13 +26,13 @@ class ItemList extends SchemaObject
     /**
      * Append an item, positioned by the order the items are added.
      *
-     * @param  SchemaObject|string  $item  A schema object describing the item, or the item name, which the URL then links to.
+     * @param  SchemaObject|SchemaReference|string  $item  A schema object describing the item, a reference to one, or the item name, which the URL then links to.
      */
-    public function item(SchemaObject|string $item, ?string $url = null): static
+    public function item(SchemaObject|SchemaReference|string $item, ?string $url = null): static
     {
         $element = ['@type' => 'ListItem', 'position' => count($this->items) + 1];
 
-        if ($item instanceof SchemaObject) {
+        if ($item instanceof SchemaObject || $item instanceof SchemaReference) {
             $element['item'] = $item->toArray();
         } else {
             $element['name'] = $item;
@@ -48,7 +48,7 @@ class ItemList extends SchemaObject
     }
 
     /**
-     * @param  array<array-key, string>|list<SchemaObject|string>  $items  Item names keyed to their URLs, or a list of names or schema objects.
+     * @param  array<array-key, string>|list<SchemaObject|SchemaReference|string>  $items  Item names keyed to their URLs, or a list of names, schema objects or references.
      */
     public function items(array $items): static
     {
@@ -62,7 +62,7 @@ class ItemList extends SchemaObject
         }
 
         foreach ($items as $name => $item) {
-            $item instanceof SchemaObject ? $this->item($item) : $this->item((string) $name, $item);
+            $item instanceof SchemaObject || $item instanceof SchemaReference ? $this->item($item) : $this->item((string) $name, $item);
         }
 
         return $this;

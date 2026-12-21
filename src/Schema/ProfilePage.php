@@ -13,7 +13,7 @@ class ProfilePage extends WebPage
     /**
      * Set the person or organization the profile belongs to.
      */
-    public function mainEntity(Person|Organization $entity): static
+    public function mainEntity(Person|Organization|SchemaReference $entity): static
     {
         return $this->set('mainEntity', $entity);
     }

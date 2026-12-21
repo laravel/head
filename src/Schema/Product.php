@@ -20,9 +20,9 @@ class Product extends SchemaObject
     }
 
     /**
-     * @param  string|ImageObject|array<int, string|ImageObject>  $image
+     * @param  string|ImageObject|SchemaReference|array<int, string|ImageObject|SchemaReference>  $image
      */
-    public function image(string|ImageObject|array $image): static
+    public function image(string|ImageObject|SchemaReference|array $image): static
     {
         return $this->set('image', $image);
     }
@@ -32,7 +32,7 @@ class Product extends SchemaObject
         return $this->set('sku', $sku);
     }
 
-    public function brand(Brand|Organization $brand): static
+    public function brand(Brand|Organization|SchemaReference $brand): static
     {
         return $this->set('brand', $brand);
     }

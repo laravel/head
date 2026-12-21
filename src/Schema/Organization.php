@@ -22,7 +22,7 @@ class Organization extends SchemaObject
         return $this->set('url', $url);
     }
 
-    public function logo(string|ImageObject $logo): static
+    public function logo(string|ImageObject|SchemaReference $logo): static
     {
         return $this->set('logo', $logo);
     }

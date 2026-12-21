@@ -13,16 +13,19 @@ use Laravel\Head\Rendering\TagRenderer;
  * @phpstan-consistent-constructor
  *
  * @phpstan-type ImageAttributes array<string, string>
+ * @phpstan-type PlayerAttributes array<string, string|int>
  */
 class Twitter extends GroupedTagBuilder
 {
     /**
      * @param  array<string, string>  $properties
      * @param  ImageAttributes|null  $image
+     * @param  PlayerAttributes|null  $player
      */
     public function __construct(
         protected array $properties = [],
         protected ?array $image = null,
+        protected ?array $player = null,
     ) {
         //
     }
@@ -34,7 +37,7 @@ class Twitter extends GroupedTagBuilder
 
     public static function routeAttributeKeys(): array
     {
-        return ['twitter', 'twitterImage'];
+        return ['twitter', 'twitterImage', 'twitterPlayer'];
     }
 
     public static function make(
@@ -67,6 +70,7 @@ class Twitter extends GroupedTagBuilder
         return match ($key) {
             'twitter' => is_array($value) ? self::fromAttributes($value) : null,
             'twitterImage' => self::fromImageAttributes($value),
+            'twitterPlayer' => is_array($value) ? self::fromPlayerAttributes($value) : null,
             default => null,
         };
     }
@@ -101,11 +105,45 @@ class Twitter extends GroupedTagBuilder
         return $twitter;
     }
 
+    /**
+     * @param  array<mixed, mixed>  $values
+     */
+    public static function fromPlayerAttributes(array $values): self
+    {
+        $twitter = new self;
+        $url = self::string($values['url'] ?? null);
+        $width = self::int($values['width'] ?? null);
+        $height = self::int($values['height'] ?? null);
+
+        if (is_null($url) || is_null($width) || is_null($height)) {
+            return $twitter;
+        }
+
+        return $twitter->player($url, $width, $height, self::string($values['stream'] ?? null));
+    }
+
     public function image(string $url, ?string $alt = null): static
     {
         $this->image = Arr::whereNotNull([
             'url' => $url,
             'alt' => $alt,
+        ]);
+
+        return $this;
+    }
+
+    public function player(
+        string $url,
+        int $width,
+        int $height,
+        ?string $stream = null,
+    ): static {
+        $this->properties['card'] = TwitterCard::Player->value;
+        $this->player = Arr::whereNotNull([
+            'url' => $url,
+            'width' => $width,
+            'height' => $height,
+            'stream' => $stream,
         ]);
 
         return $this;
@@ -120,12 +158,13 @@ class Twitter extends GroupedTagBuilder
         return new static(
             array_replace($base->properties, $this->properties),
             $this->image ?? $base->image,
+            $this->player ?? $base->player,
         );
     }
 
     public function isEmpty(): bool
     {
-        return $this->properties === [] && is_null($this->image);
+        return $this->properties === [] && is_null($this->image) && is_null($this->player);
     }
 
     /**
@@ -165,6 +204,11 @@ class Twitter extends GroupedTagBuilder
             $properties,
         );
 
+        foreach ($this->player ?? [] as $attribute => $value) {
+            $name = $attribute === 'url' ? 'twitter:player' : 'twitter:player:'.$attribute;
+            $rendered[] = $tags->meta('name', $name, $value, $name);
+        }
+
         if (is_null($image = $this->headArrayImage($head->openGraphImage()))) {
             return $rendered;
         }
@@ -196,6 +240,7 @@ class Twitter extends GroupedTagBuilder
         return array_filter([
             ...$this->render($title, $description),
             'image' => $this->headArrayImage($fallbackImage),
+            'player' => $this->player,
         ]);
     }
 

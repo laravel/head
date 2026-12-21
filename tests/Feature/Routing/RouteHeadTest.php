@@ -191,3 +191,62 @@ it('throws when route canonical data uses the removed none option', function ():
 
     $this->withoutExceptionHandling()->get('/invalid-canonical-none');
 })->throws(InvalidArgumentException::class, 'Invalid value for route head attribute [canonical].');
+
+it('parses a twitter player card from route head data', function (): void {
+    Route::get('/video', fn (): string => Head::toHtml())->withHead(
+        twitterPlayer: [
+            'url' => 'https://example.com/embed/123',
+            'width' => 640,
+            'height' => 360,
+            'stream' => 'https://example.com/videos/123.mp4',
+        ],
+    );
+
+    $this->get('/video')
+        ->assertOk()
+        ->assertSee('<meta name="twitter:card" content="player">', false)
+        ->assertSee('<meta name="twitter:player" content="https://example.com/embed/123">', false)
+        ->assertSee('<meta name="twitter:player:width" content="640">', false)
+        ->assertSee('<meta name="twitter:player:height" content="360">', false)
+        ->assertSee('<meta name="twitter:player:stream" content="https://example.com/videos/123.mp4">', false);
+});
+
+it('rejects a route twitter player card without dimensions', function (): void {
+    Route::get('/video', fn (): string => Head::toHtml())->withHead(
+        twitterPlayer: ['url' => 'https://example.com/embed/123', 'width' => 640],
+    );
+
+    $this->withoutExceptionHandling()->get('/video');
+})->throws(InvalidArgumentException::class, 'Invalid value for route head attribute [twitterPlayer].');
+
+it('uses the player card when a route sets both a twitter card and a player', function (): void {
+    Route::get('/video', fn (): string => Head::toHtml())->withHead(
+        twitter: ['card' => 'summary_large_image'],
+        twitterPlayer: ['url' => 'https://example.com/embed/123', 'width' => 640, 'height' => 360],
+    );
+
+    $this->get('/video')
+        ->assertOk()
+        ->assertSee('<meta name="twitter:card" content="player">', false)
+        ->assertDontSee('summary_large_image', false);
+});
+
+it('replaces the whole route twitter player at runtime', function (): void {
+    Route::get('/video', function (): string {
+        Head::twitterPlayer('https://example.com/embed/456', 1280, 720);
+
+        return Head::toHtml();
+    })->withHead(
+        twitterPlayer: [
+            'url' => 'https://example.com/embed/123',
+            'width' => 640,
+            'height' => 360,
+            'stream' => 'https://example.com/videos/123.mp4',
+        ],
+    );
+
+    $this->get('/video')
+        ->assertOk()
+        ->assertSee('<meta name="twitter:player" content="https://example.com/embed/456">', false)
+        ->assertDontSee('twitter:player:stream', false);
+});

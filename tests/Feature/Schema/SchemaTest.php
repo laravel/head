@@ -362,6 +362,47 @@ it('sets magic schema properties called without a value to true', function (): v
     expect(Head::toHtml())->toContain('"isFamilyFriendly":true');
 });
 
+it('sets product identifiers', function (): void {
+    Head::schema(
+        Schema::product()
+            ->name('Smart Speaker')
+            ->category('Electronics > Audio')
+            ->mpn('SPK-2026-X')
+            ->gtin('https://id.gs1.org/01/09506000134376')
+            ->gtin8('12345670')
+            ->gtin12('012345678905')
+            ->gtin13('9780201379624')
+            ->gtin14('10012345678902')
+    );
+
+    expect(Head::toHtml())
+        ->toContain('"category":"Electronics \\u003E Audio"')
+        ->toContain('"mpn":"SPK-2026-X"')
+        ->toContain('"gtin":"https://id.gs1.org/01/09506000134376"')
+        ->toContain('"gtin8":"12345670"')
+        ->toContain('"gtin12":"012345678905"')
+        ->toContain('"gtin13":"9780201379624"')
+        ->toContain('"gtin14":"10012345678902"');
+});
+
+it('accepts a schema object as the product category', function (): void {
+    $product = Schema::product()->category(Schema::make('CategoryCode')->set('codeValue', '1234'));
+
+    expect($product->toArray()['category'])->toBe(['@type' => 'CategoryCode', 'codeValue' => '1234']);
+});
+
+it('accepts multiple product categories', function (): void {
+    $product = Schema::product()->category([
+        'Electronics > Audio',
+        Schema::make('CategoryCode')->set('codeValue', '1234'),
+    ]);
+
+    expect($product->toArray()['category'])->toBe([
+        'Electronics > Audio',
+        ['@type' => 'CategoryCode', 'codeValue' => '1234'],
+    ]);
+});
+
 it('sets the schema node identifier', function (): void {
     expect(Schema::organization()->id('https://example.com/#organization')->name('Acme')->toArray())
         ->toBe(['@type' => 'Organization', '@id' => 'https://example.com/#organization', 'name' => 'Acme']);
@@ -377,6 +418,7 @@ it('references schema nodes by identifier', function (): void {
 it('accepts references in typed schema setters', function (): void {
     expect(Schema::article()->author(Schema::ref('#author'))->toArray()['author'])->toBe(['@id' => '#author'])
         ->and(Schema::product()->brand(Schema::ref('#brand'))->toArray()['brand'])->toBe(['@id' => '#brand'])
+        ->and(Schema::product()->category(Schema::ref('#category'))->toArray()['category'])->toBe(['@id' => '#category'])
         ->and(Schema::event()->organizer(Schema::ref('#organization'))->toArray()['organizer'])->toBe(['@id' => '#organization'])
         ->and(Schema::event()->location(Schema::ref('#venue'))->toArray()['location'])->toBe(['@id' => '#venue'])
         ->and(Schema::event()->performer([Schema::ref('#band'), Schema::person()->name('Taylor')])->toArray()['performer'])

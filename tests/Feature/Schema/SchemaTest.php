@@ -56,6 +56,20 @@ it('resolves factory methods for classes whose schema type differs from the clas
         ->toContain('"@type":"Answer"');
 });
 
+it('handles numeric breadcrumb names in bulk items', function (): void {
+    Head::schema(
+        Schema::breadcrumbs()
+            ->items([
+                '1984' => 'https://example.com/books/1984',
+            ])
+    );
+
+    expect(Head::toHtml())
+        ->toContain('"@type":"BreadcrumbList"')
+        ->toContain('"position":1,"name":"1984"')
+        ->toContain('"item":"https://example.com/books/1984"');
+});
+
 it('sets breadcrumb items in bulk with sequential positions', function (): void {
     Head::schema(
         Schema::breadcrumbs()
@@ -87,6 +101,19 @@ it('sets faq questions in bulk', function (): void {
         ->toContain('"name":"What is Laravel Head?"')
         ->toContain('"name":"Is it free?"')
         ->toContain('"text":"Yes, it is open source."');
+});
+
+it('handles numeric faq question names in bulk questions', function (): void {
+    Head::schema(
+        Schema::faq()->questions([
+            '1984' => 'A novel by George Orwell.',
+        ])
+    );
+
+    expect(Head::toHtml())
+        ->toContain('"@type":"FAQPage"')
+        ->toContain('"name":"1984"')
+        ->toContain('"text":"A novel by George Orwell."');
 });
 
 it('sets person image, same as and identifier properties', function (): void {

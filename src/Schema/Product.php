@@ -78,7 +78,10 @@ class Product extends SchemaObject
         return $this->set('mpn', $mpn);
     }
 
-    public function category(string|SchemaObject $category): static
+    /**
+     * @param  string|SchemaObject|array<int, string|SchemaObject>  $category
+     */
+    public function category(string|array|SchemaObject $category): static
     {
         return $this->set('category', $category);
     }

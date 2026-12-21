@@ -361,3 +361,15 @@ it('accepts a schema object as the product category', function (): void {
 
     expect($product->toArray()['category'])->toBe(['@type' => 'CategoryCode', 'codeValue' => '1234']);
 });
+
+it('accepts multiple product categories', function (): void {
+    $product = Schema::product()->category([
+        'Electronics > Audio',
+        Schema::make('CategoryCode')->set('codeValue', '1234'),
+    ]);
+
+    expect($product->toArray()['category'])->toBe([
+        'Electronics > Audio',
+        ['@type' => 'CategoryCode', 'codeValue' => '1234'],
+    ]);
+});

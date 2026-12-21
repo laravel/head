@@ -64,6 +64,22 @@ it('sets item list items in bulk', function (): void {
         ]);
 });
 
+it('keeps numeric item names keyed to their urls', function (): void {
+    expect(Schema::itemList()->items(['1917' => 'https://example.com/1917', 'Dune' => 'https://example.com/dune'])->toArray()['itemListElement'])
+        ->toBe([
+            ['@type' => 'ListItem', 'position' => 1, 'name' => '1917', 'url' => 'https://example.com/1917'],
+            ['@type' => 'ListItem', 'position' => 2, 'name' => 'Dune', 'url' => 'https://example.com/dune'],
+        ]);
+});
+
+it('adds a list of item names without urls', function (): void {
+    expect(Schema::itemList()->items(['The Trapper', 'The Nurse'])->toArray()['itemListElement'])
+        ->toBe([
+            ['@type' => 'ListItem', 'position' => 1, 'name' => 'The Trapper'],
+            ['@type' => 'ListItem', 'position' => 2, 'name' => 'The Nurse'],
+        ]);
+});
+
 it('sets item list order from schema org enum values', function (): void {
     expect(Schema::itemList()->itemListOrder(ItemListOrder::Descending)->toArray())
         ->toBe(['@type' => 'ItemList', 'itemListOrder' => 'https://schema.org/ItemListOrderDescending']);

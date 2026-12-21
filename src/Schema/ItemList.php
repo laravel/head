@@ -48,18 +48,21 @@ class ItemList extends SchemaObject
     }
 
     /**
-     * @param  array<string, string>|array<int, SchemaObject|string>  $items  Item names keyed to their URLs, or a list of names or schema objects.
+     * @param  array<array-key, string>|list<SchemaObject|string>  $items  Item names keyed to their URLs, or a list of names or schema objects.
      */
     public function items(array $items): static
     {
-        foreach ($items as $name => $item) {
-            if (is_string($name) && is_string($item)) {
-                $this->item($name, $item);
-
-                continue;
+        // PHP casts numeric string keys like '1917' to ints, so the key type can't tell a name-to-URL map from a list.
+        if (array_is_list($items)) {
+            foreach ($items as $item) {
+                $this->item($item);
             }
 
-            $this->item($item);
+            return $this;
+        }
+
+        foreach ($items as $name => $item) {
+            $item instanceof SchemaObject ? $this->item($item) : $this->item((string) $name, $item);
         }
 
         return $this;

@@ -102,6 +102,19 @@ it('sets faq questions in bulk', function (): void {
         ->toContain('"text":"Yes, it is open source."');
 });
 
+it('handles numeric faq question names in bulk questions', function (): void {
+    Head::schema(
+        Schema::faq()->questions([
+            '1984' => 'A novel by George Orwell.',
+        ])
+    );
+
+    expect(Head::toHtml())
+        ->toContain('"@type":"FAQPage"')
+        ->toContain('"name":"1984"')
+        ->toContain('"text":"A novel by George Orwell."');
+});
+
 it('registers custom schema types as first class factory methods', function (): void {
     Schema::register(JobPosting::class);
 

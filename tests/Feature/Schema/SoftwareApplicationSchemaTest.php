@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Laravel\Head\Enums\OfferAvailability;
 use Laravel\Head\Facades\Head;
 use Laravel\Head\Facades\Schema;
+use Laravel\Head\Schema\AggregateRating;
 use Laravel\Head\Schema\SoftwareApplication;
 use Laravel\Head\Schema\WebApplication;
 
@@ -58,5 +59,32 @@ it('accepts several offers and images on an application', function (): void {
                 ['@type' => 'Offer', 'price' => 0, 'priceCurrency' => 'USD'],
                 ['@type' => 'Offer', 'price' => 9, 'priceCurrency' => 'USD'],
             ],
+        ]);
+});
+
+it('registers aggregate rating as a first class factory method', function (): void {
+    expect(Schema::aggregateRating())->toBeInstanceOf(AggregateRating::class);
+});
+
+it('renders the aggregate rating google needs for an app rich result', function (): void {
+    $application = Schema::softwareApplication()
+        ->name('Laravel Nightwatch')
+        ->aggregateRating(
+            Schema::aggregateRating()
+                ->ratingValue(4.6)
+                ->ratingCount(8864)
+                ->reviewCount(120)
+                ->bestRating(5)
+                ->worstRating(1)
+        );
+
+    expect($application->toArray()['aggregateRating'])
+        ->toBe([
+            '@type' => 'AggregateRating',
+            'ratingValue' => 4.6,
+            'ratingCount' => 8864,
+            'reviewCount' => 120,
+            'bestRating' => 5,
+            'worstRating' => 1,
         ]);
 });

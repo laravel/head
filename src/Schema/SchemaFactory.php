@@ -32,6 +32,7 @@ class SchemaFactory
         $this->register(ItemList::class);
         $this->register(SoftwareApplication::class);
         $this->register(WebApplication::class);
+        $this->register(AggregateRating::class);
     }
 
     /**

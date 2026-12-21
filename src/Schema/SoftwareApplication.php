@@ -9,6 +9,14 @@ use Laravel\Head\SchemaType;
 #[SchemaType('SoftwareApplication')]
 class SoftwareApplication extends SchemaObject
 {
+    /**
+     * Google requires a rating or review before it shows a software app rich result.
+     */
+    public function aggregateRating(AggregateRating $rating): static
+    {
+        return $this->set('aggregateRating', $rating);
+    }
+
     public function applicationCategory(string $category): static
     {
         return $this->set('applicationCategory', $category);

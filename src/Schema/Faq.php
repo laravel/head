@@ -18,14 +18,15 @@ class Faq extends SchemaObject
      */
     public function question(string $name, string|SchemaObject $answer, array $attributes = []): static
     {
+        // Snapshot now so later changes to a passed Answer object don't leak into already-added questions.
         $this->questions[] = [
             '@type' => 'Question',
             'name' => $name,
-            'acceptedAnswer' => $answer instanceof SchemaObject ? $answer : [
+            'acceptedAnswer' => $answer instanceof SchemaObject ? $answer->toArray() : [
                 '@type' => 'Answer',
                 'text' => $answer,
             ],
-            ...$attributes,
+            ...array_map($this->coerce(...), $attributes),
         ];
 
         return $this->set('mainEntity', $this->questions);

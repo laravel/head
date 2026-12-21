@@ -123,6 +123,24 @@ it('accepts an answer schema object so the answer may carry its own properties',
         ]);
 });
 
+it('snapshots an answer schema object when the question is added', function (): void {
+    $answer = Schema::make('Answer')->text('Original answer.');
+
+    $faq = Schema::faq()->question('First?', $answer);
+    $answer->text('Changed answer.');
+    $faq->question('Second?', 'Another answer.');
+
+    expect($faq->toArray()['mainEntity'][0]['acceptedAnswer']['text'])->toBe('Original answer.');
+});
+
+it('coerces dates in extra faq question properties', function (): void {
+    $faq = Schema::faq()->question('When?', 'Now.', [
+        'datePublished' => new DateTimeImmutable('2026-05-13T10:00:00+00:00'),
+    ]);
+
+    expect($faq->toArray()['mainEntity'][0]['datePublished'])->toBe('2026-05-13T10:00:00+00:00');
+});
+
 it('registers custom schema types as first class factory methods', function (): void {
     Schema::register(JobPosting::class);
 

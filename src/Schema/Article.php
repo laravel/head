@@ -20,7 +20,7 @@ class Article extends SchemaObject
         return $this->set('description', $description);
     }
 
-    public function author(Person|Organization $author): static
+    public function author(Person|Organization|SchemaReference $author): static
     {
         return $this->set('author', $author);
     }
@@ -36,9 +36,9 @@ class Article extends SchemaObject
     }
 
     /**
-     * @param  string|array<int, string>  $image
+     * @param  string|ImageObject|SchemaReference|array<int, string|ImageObject|SchemaReference>  $image
      */
-    public function image(string|array $image): static
+    public function image(string|ImageObject|SchemaReference|array $image): static
     {
         return $this->set('image', $image);
     }

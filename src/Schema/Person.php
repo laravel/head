@@ -23,9 +23,9 @@ class Person extends SchemaObject
     }
 
     /**
-     * @param  string|array<int, string>  $image
+     * @param  string|ImageObject|SchemaReference|array<int, string|ImageObject|SchemaReference>  $image
      */
-    public function image(string|array $image): static
+    public function image(string|ImageObject|SchemaReference|array $image): static
     {
         return $this->set('image', $image);
     }

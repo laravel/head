@@ -22,10 +22,7 @@ class Organization extends SchemaObject
         return $this->set('url', $url);
     }
 
-    /**
-     * @param  string|SchemaObject  $logo  The logo URL, or an ImageObject schema object carrying its dimensions.
-     */
-    public function logo(string|SchemaObject $logo): static
+    public function logo(string|ImageObject|SchemaReference $logo): static
     {
         return $this->set('logo', $logo);
     }

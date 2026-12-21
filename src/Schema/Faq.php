@@ -32,11 +32,11 @@ class Faq extends SchemaObject
         return $this->set('mainEntity', $this->questions);
     }
 
-    /** @param array<string, string|SchemaObject> $questions Questions keyed to their answers. */
+    /** @param array<array-key, string|SchemaObject> $questions Questions keyed to their answers. */
     public function questions(array $questions): static
     {
         foreach ($questions as $name => $answer) {
-            $this->question($name, $answer);
+            $this->question((string) $name, $answer);
         }
 
         return $this;

@@ -5,6 +5,27 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## v0.4.0 - 2026-12-21
+
+### What's Changed
+
+* Potential fix for code scanning alert no. 1: Workflow does not contai… by [@joetannenbaum](https://github.com/joetannenbaum) in https://github.com/laravel/head/pull/22
+* Potential fix for code scanning alert no. 2: Workflow does not contai… by [@joetannenbaum](https://github.com/joetannenbaum) in https://github.com/laravel/head/pull/23
+* Allow extra properties on FAQ questions and answers by [@fkrzski](https://github.com/fkrzski) in https://github.com/laravel/head/pull/25
+* Add when() to schema objects and skip null property values by [@fkrzski](https://github.com/fkrzski) in https://github.com/laravel/head/pull/28
+* Add sameAs, image and identifier setters to Person and Organization by [@fkrzski](https://github.com/fkrzski) in https://github.com/laravel/head/pull/26
+* Add ProfilePage, ItemList, SoftwareApplication and ImageObject schema types by [@fkrzski](https://github.com/fkrzski) in https://github.com/laravel/head/pull/27
+* Fix numeric breadcrumb names in items by [@helturkey](https://github.com/helturkey) in https://github.com/laravel/head/pull/29
+* Combine JSON-LD schemas into one [@graph](https://github.com/graph) and reference nodes by [@id](https://github.com/id) by [@fkrzski](https://github.com/fkrzski) in https://github.com/laravel/head/pull/30
+* Add Twitter player card support by [@joetannenbaum](https://github.com/joetannenbaum) in https://github.com/laravel/head/pull/31
+* Add typed product identifier setters by [@joetannenbaum](https://github.com/joetannenbaum) in https://github.com/laravel/head/pull/32
+
+### New Contributors
+
+* [@helturkey](https://github.com/helturkey) made their first contribution in https://github.com/laravel/head/pull/29
+
+**Full Changelog**: https://github.com/laravel/head/compare/v0.3.0...v0.4.0
+
 ## v0.3.0 - 2026-11-10
 
 ### What's Changed
@@ -61,6 +82,6 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 - Set global, overridable, defaults
 - `withHead` route macro
 
-## [Unreleased]
+## \[Unreleased\]
 
 - Adds first version

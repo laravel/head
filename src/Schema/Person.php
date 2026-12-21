@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace Laravel\Head\Schema;
 
+use Laravel\Head\Schema\Concerns\HasSameAs;
 use Laravel\Head\SchemaType;
 
 #[SchemaType('Person')]
 class Person extends SchemaObject
 {
+    use HasSameAs;
+
     public function name(string $name): static
     {
         return $this->set('name', $name);
@@ -25,14 +28,6 @@ class Person extends SchemaObject
     public function image(string|array $image): static
     {
         return $this->set('image', $image);
-    }
-
-    /**
-     * @param  string  ...$urls  Authoritative pages for the same person, such as a social profile or a Wikipedia entry.
-     */
-    public function sameAs(string ...$urls): static
-    {
-        return $this->set('sameAs', count($urls) === 1 ? $urls[0] : $urls);
     }
 
     /**

@@ -126,6 +126,32 @@ it('keeps a single same as url a string and accepts a property value identifier'
         ]);
 });
 
+it('accepts same as urls as an array or a mix of arrays and strings', function (): void {
+    expect(Schema::person()->sameAs(['https://x.com/taylorotwell', 'https://github.com/taylorotwell'])->toArray())
+        ->toBe([
+            '@type' => 'Person',
+            'sameAs' => ['https://x.com/taylorotwell', 'https://github.com/taylorotwell'],
+        ])
+        ->and(Schema::organization()->sameAs(['https://x.com/laravelphp'], 'https://github.com/laravel')->toArray())
+        ->toBe([
+            '@type' => 'Organization',
+            'sameAs' => ['https://x.com/laravelphp', 'https://github.com/laravel'],
+        ])
+        ->and(Schema::organization()->sameAs(['https://x.com/laravelphp'])->toArray())
+        ->toBe([
+            '@type' => 'Organization',
+            'sameAs' => 'https://x.com/laravelphp',
+        ]);
+});
+
+it('omits same as when no urls are given', function (): void {
+    expect(Schema::person()->name('Taylor Otwell')->sameAs()->sameAs([])->toArray())
+        ->toBe([
+            '@type' => 'Person',
+            'name' => 'Taylor Otwell',
+        ]);
+});
+
 it('accepts an image object logo so the organization logo may carry its dimensions', function (): void {
     $organization = Schema::organization()
         ->name('Laravel')
